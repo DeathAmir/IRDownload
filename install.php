@@ -9,7 +9,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
  elseif(!preg_match('~^/[a-zA-Z0-9/_-]*$~',$base))$error='مسیر نصب نامعتبر است.';
  else try{
   $pdo=new PDO("mysql:host={$host};port={$port};charset=utf8mb4",$dbUser,$dbPass,[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
-  $pdo->exec("CREATE DATABASE IF NOT EXISTS \`{$dbName}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");$pdo->exec("USE \`{$dbName}\`");
+  $pdo->exec("CREATE DATABASE IF NOT EXISTS `{$dbName}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");$pdo->exec("USE `{$dbName}`");
   $schema=file_get_contents(__DIR__.'/database/schema.sql');foreach(array_filter(array_map('trim',explode(';',$schema))) as $sql)$pdo->exec($sql);
   $ensure=function(string $table,string $column,string $definition)use($pdo):void{$q=$pdo->prepare('SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=? AND COLUMN_NAME=?');$q->execute([$table,$column]);if((int)$q->fetchColumn()===0)$pdo->exec("ALTER TABLE `{$table}` ADD COLUMN `{$column}` {$definition}");};
   $ensure('admins','display_name',"VARCHAR(120) NOT NULL DEFAULT ''");$ensure('admins','role',"VARCHAR(30) NOT NULL DEFAULT 'admin'");$ensure('admins','created_at',"DATETIME NULL");
