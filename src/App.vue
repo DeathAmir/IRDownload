@@ -30,9 +30,13 @@ const commentName=ref('')
 const commentText=ref('')
 const commentRating=ref(5)
 const notice=ref('')
+const currentPage=ref(1)
 const categories=['اکشن و تیراندازی','ترسناک و بقا','جهان‌باز و اکشن','ماجراجویی و سندباکس','شبیه‌سازی']
 const currentGame=computed(()=>games.value.find(g=>g.slug===route.value.slug)||null)
 const archiveGames=computed(()=>{ let list=games.value.filter(g=>(route.value.slug==='همه بازی‌ها'||g.category===route.value.slug)&&[g.title,g.excerpt].join(' ').toLowerCase().includes(query.value.toLowerCase())); if(sort.value==='popular')list=[...list].sort((x,y)=>Number(y.views.replace(/[^0-9]/g,''))-Number(x.views.replace(/[^0-9]/g,''))); if(sort.value==='name')list=[...list].sort((x,y)=>x.name.localeCompare(y.name)); return list })
+const pageCount=computed(()=>Math.max(1,Math.ceil(archiveGames.value.length/6)))
+const paginatedGames=computed(()=>archiveGames.value.slice((currentPage.value-1)*6,currentPage.value*6))
+watch([()=>route.value.slug,query,sort],()=>currentPage.value=1)
 const visibleGames=computed(()=>{
  let list=games.value.filter(g=>(category.value==='همه بازی‌ها'||g.category===category.value)&&[g.title,g.name,g.category,g.excerpt].join(' ').toLowerCase().includes(query.value.toLowerCase()))
  if(sort.value==='popular') list=[...list].sort((a,b)=>Number(b.views.replace(/[^0-9]/g,''))-Number(a.views.replace(/[^0-9]/g,'')))
@@ -102,12 +106,13 @@ onMounted(()=>{
     <div class="page-heading archive-heading"><div><div class="eyebrow">GAME ARCHIVE / CATEGORY</div><h1>{{route.slug==='همه بازی‌ها'?'آرشیو همه بازی‌ها':'دانلود بازی '+route.slug}}</h1><p>فهرست بازی‌های این دسته‌بندی به همراه توضیحات و لینک صفحه اختصاصی هر بازی</p></div><div class="heading-count">{{archiveGames.length}} مطلب</div></div>
     <div class="archive-tools"><div class="searchbox"><Search :size="17"/><input v-model="query" placeholder="جستجو در این دسته..."></div><select v-model="sort"><option value="newest">جدیدترین</option><option value="popular">پربازدیدترین</option><option value="name">نام بازی</option></select></div>
     <div class="post-list">
-     <article v-for="g in archiveGames" :key="g.slug" class="post-card">
+     <article v-for="g in paginatedGames" :key="g.slug" class="post-card">
       <a class="post-thumb" :class="g.color" :href="gameUrl(g)" @click.prevent="go(gameUrl(g))"><span>{{g.initials}}</span><small>PC GAME</small></a>
       <div class="post-body"><div class="post-meta"><span><CalendarDays :size="13"/>{{g.date}}</span><span><HardDrive :size="13"/>{{g.size}}</span></div><h2><a :href="gameUrl(g)" @click.prevent="go(gameUrl(g))">{{g.title}}</a></h2><p>{{g.excerpt}}</p><div class="post-bottom"><span><Eye :size="13"/> {{g.views}} بازدید</span><a :href="gameUrl(g)" @click.prevent="go(gameUrl(g))">ادامه مطلب / دانلود <ChevronLeft :size="15"/></a></div></div>
      </article>
      <div v-if="!archiveGames.length" class="empty">هنوز مطلبی در این دسته ثبت نشده است.</div>
     </div>
+    <div v-if="pageCount>1" class="pagination"><button :disabled="currentPage===1" @click="currentPage--">قبلی</button><button v-for="p in pageCount" :key="p" :class="{active:currentPage===p}" @click="currentPage=p">{{p}}</button><button :disabled="currentPage===pageCount" @click="currentPage++">بعدی <ChevronLeft :size="14"/></button></div>
    </template>
    <template v-else-if="route.type==='game' && currentGame">
     <div class="breadcrumbs"><a href="#/" @click.prevent="go('#/')">خانه</a><ChevronLeft :size="13"/><a href="#" @click.prevent="go(tagUrl(currentGame.category))">{{currentGame.category}}</a><ChevronLeft :size="13"/><span>{{currentGame.name}}</span></div>
