@@ -93,7 +93,7 @@ async function loadData(){
 }
 const activeAnnouncement=computed(()=>announcements.value.find(a=>a.active)||null)
 async function loginAdmin(){try{await api('login',{username:adminUsername.value,password:password.value});adminLogin.value=true;password.value='';await loadData();notice.value='ورود موفق بود.'}catch(e){notice.value=e.message}}
-async function logoutAdmin(){try{await api('logout');adminLogin.value=false;adminOpen.value=false;notice.value='از پنل خارج شدی.'}catch(e){notice.value=e.message}}
+async function logoutAdmin(){try{await api('logout');await loadData();adminLogin.value=false;adminOpen.value=false;notice.value='از پنل خارج شدی.'}catch(e){notice.value=e.message}}
 async function saveAnnouncement(){if(!announcementTitle.value.trim()||!announcementMessage.value.trim())return;try{await api('save_announcement',{title:announcementTitle.value,message:announcementMessage.value,url:announcementUrl.value});announcementTitle.value='';announcementMessage.value='';announcementUrl.value='';await loadData();notice.value='اعلان منتشر شد.'}catch(e){notice.value=e.message}}
 async function deleteAnnouncement(id){try{await api('delete_announcement',{id});await loadData()}catch(e){notice.value=e.message}}
 async function moderateTopic(id,status){try{await api('moderate_topic',{id,status});await loadData()}catch(e){notice.value=e.message}}
@@ -109,12 +109,12 @@ function formatEditor(command,value=null){document.execCommand(command,false,val
 function insertEditorTable(){document.execCommand('insertHTML',false,'<table><tbody><tr><th>عنوان ستون</th><th>توضیحات</th></tr><tr><td>ردیف اول</td><td>محتوای جدول</td></tr><tr><td>ردیف دوم</td><td>محتوای جدول</td></tr></tbody></table><p><br></p>')}
 function addEditorLink(){const url=prompt('آدرس لینک را وارد کنید');if(url)document.execCommand('createLink',false,url)}
 async function addAdminComment(){if(!adminCommentText.value.trim()||!currentGame.value)return;try{await api('add_admin_comment',{slug:currentGame.value.slug,text:adminCommentText.value.trim(),manager:adminManager.value});adminCommentText.value='';await loadData();notice.value='پاسخ رسمی مدیر ثبت شد.'}catch(e){notice.value=e.message}}
-async async function removePage(slug){try{await api('delete_page',{slug});await loadData()}catch(e){notice.value=e.message}}
+async function removePage(slug){try{await api('delete_page',{slug});await loadData()}catch(e){notice.value=e.message}}
 function toggleTheme(){dark.value=!dark.value;localStorage.setItem('ird-theme',dark.value?'dark':'light')}
 async function addComment(){if(!commentText.value.trim()||!currentGame.value)return;try{await api('add_comment',{slug:currentGame.value.slug,name:commentName.value.trim()||'کاربر مهمان',text:commentText.value.trim(),rating:commentRating.value});commentText.value='';await loadData();notice.value='دیدگاه شما ثبت شد.'}catch(e){notice.value=e.message}}
 async function editGame(g){editingGameSlug.value=g.slug;newTitle.value=g.name;newCategory.value=g.category;newSize.value=g.size;newVersion.value=g.version;newDesc.value=g.excerpt||g.description||'';newRequirements.value=g.requirements||'';newInstallGuide.value=g.install_guide||'';newImage.value=g.image||'';newDownloadUrl.value=(g.parts||[]).map(p=>p.url).join(String.fromCharCode(10));adminTab.value='games'}
 async function adminAdd(){if(!newTitle.value.trim())return;try{await api('save_game',{slug:editingGameSlug.value,name:newTitle.value.trim(),title:'دانلود بازی '+newTitle.value.trim()+' برای کامپیوتر',category:newCategory.value,platform:'Windows',size:newSize.value||'نامشخص',version:newVersion.value||'نامشخص',excerpt:newDesc.value,description:newDesc.value,requirements:newRequirements.value,install_guide:newInstallGuide.value,image:newImage.value,parts:newDownloadUrl.value.split(String.fromCharCode(10)).map((url,i)=>({label:'بخش '+(i+1),url:url.trim()})).filter(x=>x.url)});newTitle.value='';editingGameSlug.value='';newDesc.value='';newCategory.value='';newSize.value='';newVersion.value='';newRequirements.value='';newInstallGuide.value='';newImage.value='';newDownloadUrl.value='';await loadData();notice.value='بازی ذخیره شد.'}catch(e){notice.value=e.message}}
-async async function adminDelete(slug){try{await api('delete_game',{slug});await loadData()}catch(e){notice.value=e.message}}
+async function adminDelete(slug){try{await api('delete_game',{slug});await loadData()}catch(e){notice.value=e.message}}
 watch(dark,v=>document.documentElement.classList.toggle('dark',v),{immediate:true})
 onMounted(async()=>{window.addEventListener('hashchange',readRoute);window.addEventListener('popstate',readRoute);readRoute();try{await loadData()}catch(e){notice.value=e.message}})
 </script>
