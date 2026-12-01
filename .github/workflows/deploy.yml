@@ -6,6 +6,7 @@ on:
       - main
       - feature/irdownload-vue-site
       - redesign/ios17-game-pages
+      - redesign/editorial-download-pages
   workflow_dispatch:
 
 permissions:
