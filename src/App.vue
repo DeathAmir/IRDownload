@@ -197,6 +197,7 @@ onMounted(() => {
           </article>
         </div>
         <div v-else class="surface rounded-2xl py-16 text-center"><Search class="mx-auto muted" :size="32"/><p class="mt-4 text-sm font-bold">بازی‌ای با این مشخصات پیدا نشد.</p><button @click="search='';activeCategory='همه بازی‌ها'" class="mt-3 text-xs font-bold underline">پاک کردن فیلترها</button></div>
+        <div v-if="!showAllGames && !search && activeCategory==='همه بازی‌ها' && filteredGames.length>4" class="mt-7 text-center"><button @click="showAllGames=true" class="surface rounded-xl px-7 py-3 text-xs font-extrabold">مشاهده همه بازی‌ها <ChevronLeft class="mr-1 inline" :size="14"/></button></div>
       </section>
 
       <section v-if="!selectedGame" id="about" class="border-t px-4 py-14 sm:px-6" :style="{borderColor:'var(--line)',background:dark?'#151619':'#eceef1'}">
