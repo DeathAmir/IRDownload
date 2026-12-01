@@ -101,8 +101,8 @@ onMounted(()=>{
  <div class="topline"><div class="wrap topline-inner"><span>مرجع معرفی و دانلود بازی کامپیوتر</span><span>بازی‌های جدید، معرفی و راهنمای نصب</span></div></div>
  <header class="header">
   <div class="wrap header-inner">
-   <a href="#/" class="brand" @click.prevent="go('#/')"><span class="brand-mark"><Gamepad2 :size="25"/></span><span><b>IRDOWNLOAD</b><small>ایران دانلود</small></span></a>
-   <nav class="nav"><a href="#/" @click.prevent="go('#/')">صفحه اصلی</a><a href="#/tag/اکشن و تیراندازی" @click.prevent="go(tagUrl('اکشن و تیراندازی'))">بازی اکشن</a><a href="#/tag/ترسناک و بقا" @click.prevent="go(tagUrl('ترسناک و بقا'))">ترسناک و بقا</a><a href="#/tag/جهان‌باز و اکشن" @click.prevent="go(tagUrl('جهان‌باز و اکشن'))">جهان‌باز</a><a href="#/tag/ماجراجویی و سندباکس" @click.prevent="go(tagUrl('ماجراجویی و سندباکس'))">ماجراجویی</a></nav>
+   <a href="#/" class="brand" @click.prevent="go('#/')"><span class="brand-mark"><img src="./logo.svg" alt="نشان IRDownload"></span><span><b>IRDOWNLOAD</b><small>ایران دانلود</small></span></a>
+   <nav class="nav"><a href="#/" @click.prevent="go('#/')">صفحه اصلی</a><a href="#/tag/اکشن و تیراندازی" @click.prevent="go(tagUrl('اکشن و تیراندازی'))">بازی اکشن</a><a href="#/tag/ترسناک و بقا" @click.prevent="go(tagUrl('ترسناک و بقا'))">ترسناک و بقا</a><a href="#/tag/جهان‌باز و اکشن" @click.prevent="go(tagUrl('جهان‌باز و اکشن'))">جهان‌باز</a><a href="#/tag/ماجراجویی و سندباکس" @click.prevent="go(tagUrl('ماجراجویی و سندباکس'))">ماجراجویی</a><a href="#/about" @click.prevent="go('#/about')">مدیران سایت</a></nav>
    <div class="header-actions"><button class="icon-btn" @click="toggleTheme" :aria-label="dark?'حالت روشن':'حالت تاریک'"><Sun v-if="dark" :size="18"/><Moon v-else :size="18"/></button><button class="icon-btn mobile-toggle" @click="menu=!menu"><Menu v-if="!menu"/><X v-else/></button></div>
   </div>
   <div v-if="menu" class="mobile-nav"><a href="#/" @click.prevent="go('#/')">صفحه اصلی</a><a v-for="c in categories" :key="c" href="#" @click.prevent="go(tagUrl(c))">{{c}}</a></div>
@@ -110,7 +110,7 @@ onMounted(()=>{
  <div class="wrap page-layout">
   <main class="content">
    <template v-if="route.type==='home'">
-    <div class="page-heading"><div><div class="eyebrow">IRDOWNLOAD / HOME</div><h1>دانلود بازی کامپیوتر</h1><p>جدیدترین بازی‌ها، نسخه‌های منتخب و معرفی کامل بازی‌های کامپیوتری</p></div><div class="heading-count">{{games.length}} بازی</div></div>
+    <section class="landing-hero"><div class="landing-copy"><span class="hero-kicker">IRDOWNLOAD · GAME DISCOVERY</span><h1>بازی بعدی‌ات را <em>اینجا پیدا کن.</em></h1><p>معرفی، بررسی و راهنمای دریافت بازی‌های کامپیوتر؛ مرتب، ساده و بی‌دردسر.</p><div class="hero-actions"><a class="hero-primary" href="#/tag/همه بازی‌ها" @click.prevent="go(tagUrl('همه بازی‌ها'))">مشاهده آرشیو بازی‌ها <ChevronLeft :size="17"/></a><a class="hero-secondary" href="#latest">آخرین مطالب</a></div><div class="hero-metrics"><span><b>{{games.length}}+</b> بازی معرفی‌شده</span><span><b>{{categories.length}}</b> دسته‌بندی</span><span><b>IR</b> با هویت ایرانی</span></div></div><div class="hero-art"><div class="hero-art-glow"></div><img src="./logo.svg" alt="نشان ایران دانلود"><span class="hero-art-label">PLAY · DISCOVER · DOWNLOAD</span></div></section><div class="page-heading"><div><div class="eyebrow">IRDOWNLOAD / HOME</div><h2>دانلود بازی کامپیوتر</h2><p>جدیدترین بازی‌ها، نسخه‌های منتخب و معرفی کامل بازی‌های کامپیوتری</p></div><div class="heading-count">{{games.length}} بازی</div></div>
     <div class="section-title" id="latest"><div><span class="eyebrow">LATEST POSTS</span><h2>آخرین مطالب</h2></div><a href="#/tag/همه بازی‌ها" @click.prevent="go(tagUrl('همه بازی‌ها'))">آرشیو بازی‌ها <ChevronLeft :size="15"/></a></div>
     <div class="post-list">
      <article v-for="g in visibleGames.slice(0,6)" :key="g.slug" class="post-card">
@@ -118,7 +118,7 @@ onMounted(()=>{
       <div class="post-body"><div class="post-meta"><span><CalendarDays :size="13"/>{{g.date}}</span><a href="#" @click.prevent="go(tagUrl(g.category))"><Tag :size="13"/>{{g.category}}</a></div><h2><a :href="gameUrl(g)" @click.prevent="go(gameUrl(g))">{{g.title}}</a></h2><p>{{g.excerpt}}</p><div class="post-bottom"><span><Eye :size="13"/> {{g.views}} بازدید</span><a :href="gameUrl(g)" @click.prevent="go(gameUrl(g))">ادامه مطلب و دانلود <ChevronLeft :size="15"/></a></div></div>
      </article>
     </div>
-    <div class="pagination"><span class="active">۱</span><button @click="go(tagUrl('همه بازی‌ها'))">۲</button><button @click="go(tagUrl('همه بازی‌ها'))">۳</button><button @click="go(tagUrl('همه بازی‌ها'))">بعدی <ChevronLeft :size="14"/></button></div>
+    <div class="home-table-wrap"><div class="section-title"><div><span class="eyebrow">QUICK INDEX</span><h2>فهرست سریع بازی‌ها</h2></div></div><table class="home-table"><thead><tr><th>نام بازی</th><th>دسته‌بندی</th><th>حجم</th><th>نسخه</th><th>صفحه بازی</th></tr></thead><tbody><tr v-for="g in games.slice(0,6)" :key="g.slug"><td>{{g.name}}</td><td>{{g.category}}</td><td>{{g.size}}</td><td>{{g.version}}</td><td><a :href="gameUrl(g)" @click.prevent="go(gameUrl(g))">مشاهده <ChevronLeft :size="13"/></a></td></tr></tbody></table></div>
    </template>
    <template v-else-if="route.type==='tag'">
     <div class="breadcrumbs"><a href="#/" @click.prevent="go('#/')">خانه</a><ChevronLeft :size="13"/><span>دسته‌بندی بازی‌ها</span></div>
