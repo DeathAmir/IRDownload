@@ -25,6 +25,7 @@ const activeCategory = ref('همه بازی‌ها')
 const sortBy = ref('popular')
 const dark = ref(localStorage.getItem('ird-theme') === 'dark')
 const selectedGame = ref(null)
+const showAllGames = ref(false)
 const commentText = ref('')
 const commentName = ref('')
 const commentRating = ref(5)
@@ -43,6 +44,7 @@ const filteredGames = computed(() => {
   return list
 })
 const featuredGames = computed(() => games.value.filter(g => g.featured).slice(0,3))
+const visibleGames = computed(() => showAllGames.value || search.value || activeCategory.value !== 'همه بازی‌ها' ? filteredGames.value : filteredGames.value.slice(0,4))
 const gameComments = computed(() => comments.value.filter(c => selectedGame.value && c.gameId === selectedGame.value.id && !c.hidden))
 const averageRating = computed(() => games.value.length ? (games.value.reduce((n,g)=>n+Number(g.rating||0),0)/games.value.length).toFixed(1) : '0.0')
 
@@ -56,8 +58,19 @@ function toggleTheme() {
 }
 function openGame(game) {
   selectedGame.value = game
+  history.pushState({}, '', '#/game/' + game.id)
   commentText.value = ''
   commentName.value = ''
+  window.scrollTo({ top: 0, behavior: 'instant' })
+}
+function goHome() {
+  selectedGame.value = null
+  history.pushState({}, '', location.pathname + location.search)
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+}
+function syncRoute() {
+  const match = location.hash.match(/^#\/game\/(\d+)/)
+  selectedGame.value = match ? games.value.find(g => g.id === Number(match[1])) || null : null
 }
 function addComment() {
   if (!commentText.value.trim() || !selectedGame.value) return
@@ -97,12 +110,15 @@ function resetDemo() {
 }
 watch(dark, value => document.documentElement.classList.toggle('dark', value), { immediate: true })
 onMounted(() => {
+  window.addEventListener('popstate', syncRoute)
+  window.addEventListener('hashchange', syncRoute)
   try {
     const savedGames = JSON.parse(localStorage.getItem('ird-games') || 'null')
     const savedComments = JSON.parse(localStorage.getItem('ird-comments') || '[]')
     if (Array.isArray(savedGames) && savedGames.length) games.value = savedGames
     if (Array.isArray(savedComments)) comments.value = savedComments
   } catch { /* ignore invalid local demo data */ }
+  syncRoute()
 })
 </script>
 
@@ -112,7 +128,7 @@ onMounted(() => {
 
     <header class="sticky top-0 z-40 border-b backdrop-blur-xl" :style="{ background: dark ? 'rgba(16,17,19,.88)' : 'rgba(255,255,255,.9)', borderColor: 'var(--line)' }">
       <div class="mx-auto flex h-[76px] max-w-7xl items-center justify-between gap-5 px-4 sm:px-6">
-        <a href="#" class="flex shrink-0 items-center gap-3">
+        <a href="#" @click.prevent="goHome" class="flex shrink-0 items-center gap-3">
           <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"><Gamepad2 :size="25" :stroke-width="2.2"/></div>
           <div class="leading-tight"><div class="text-[19px] font-black tracking-tight">IR<span class="text-zinc-500">Download</span></div><div class="mt-1 text-[10px] font-semibold tracking-[.22em] text-zinc-500">ایران دانلود</div></div>
         </a>
@@ -129,7 +145,7 @@ onMounted(() => {
     </header>
 
     <main>
-      <section id="home" class="px-4 pt-6 sm:px-6 sm:pt-8">
+      <section v-if="!selectedGame" id="home" class="px-4 pt-6 sm:px-6 sm:pt-8">
         <div class="hero-grid relative mx-auto max-w-7xl overflow-hidden rounded-[30px] px-6 py-12 text-white sm:px-12 sm:py-16 lg:py-20">
           <div class="pointer-events-none absolute -left-16 top-0 h-80 w-80 rounded-full border border-white/10"></div><div class="pointer-events-none absolute -left-2 top-10 h-56 w-56 rounded-full border border-white/10"></div>
           <div class="relative z-10 max-w-2xl">
@@ -147,20 +163,20 @@ onMounted(() => {
         </div>
       </section>
 
-      <section class="mx-auto grid max-w-7xl grid-cols-1 gap-3 px-4 py-6 sm:grid-cols-3 sm:px-6">
+      <section v-if="!selectedGame" class="mx-auto grid max-w-7xl grid-cols-1 gap-3 px-4 py-6 sm:grid-cols-3 sm:px-6">
         <div class="surface flex items-center gap-4 rounded-2xl p-4"><div class="flex h-11 w-11 items-center justify-center rounded-xl bg-zinc-100 text-zinc-800 dark:bg-zinc-800 dark:text-zinc-100"><ShieldCheck :size="21"/></div><div><div class="text-sm font-extrabold">معرفی شفاف</div><div class="mt-1 text-xs muted">اطلاعات و مشخصات هر بازی</div></div></div>
         <div class="surface flex items-center gap-4 rounded-2xl p-4"><div class="flex h-11 w-11 items-center justify-center rounded-xl bg-zinc-100 text-zinc-800 dark:bg-zinc-800 dark:text-zinc-100"><MessageCircle :size="21"/></div><div><div class="text-sm font-extrabold">نظر کاربران</div><div class="mt-1 text-xs muted">تجربه و امتیازدهی به بازی‌ها</div></div></div>
         <div class="surface flex items-center gap-4 rounded-2xl p-4"><div class="flex h-11 w-11 items-center justify-center rounded-xl bg-zinc-100 text-zinc-800 dark:bg-zinc-800 dark:text-zinc-100"><Zap :size="21"/></div><div><div class="text-sm font-extrabold">تجربه سریع</div><div class="mt-1 text-xs muted">طراحی سبک و سازگار با موبایل</div></div></div>
       </section>
 
-      <section id="categories" class="mx-auto max-w-7xl px-4 pb-8 pt-5 sm:px-6">
+      <section v-if="!selectedGame" id="categories" class="mx-auto max-w-7xl px-4 pb-8 pt-5 sm:px-6">
         <div class="mb-5 flex items-end justify-between"><div><div class="text-xs font-bold text-zinc-500">انتخاب بر اساس سلیقه</div><h2 class="mt-2 text-2xl font-black">دسته‌بندی بازی‌ها</h2></div><SlidersHorizontal class="muted" :size="21"/></div>
         <div class="no-scrollbar flex gap-2 overflow-x-auto pb-2">
           <button v-for="(category,i) in categories" :key="category" @click="activeCategory=category" class="shrink-0 rounded-xl border px-4 py-3 text-xs font-bold transition" :class="activeCategory===category ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900' : 'surface muted hover:text-current'" :style="activeCategory===category ? {} : {borderColor:'var(--line)'}">{{ category }}</button>
         </div>
       </section>
 
-      <section id="games" class="mx-auto max-w-7xl px-4 pb-20 pt-6 sm:px-6">
+      <section v-if="!selectedGame" id="games" class="mx-auto max-w-7xl px-4 pb-20 pt-6 sm:px-6">
         <div class="mb-6 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div><div class="text-xs font-bold text-zinc-500">کتابخانه ایران دانلود</div><h2 class="mt-2 text-2xl font-black">بازی‌هایی برای کشف کردن</h2><p class="mt-2 text-xs muted">عنوان مورد علاقه‌ات را پیدا کن و جزئیاتش را ببین.</p></div>
           <div class="flex flex-col gap-2 sm:flex-row">
@@ -169,7 +185,7 @@ onMounted(() => {
           </div>
         </div>
         <div v-if="filteredGames.length" class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          <article v-for="game in filteredGames" :key="game.id" class="surface soft-shadow group overflow-hidden rounded-[22px] transition duration-300 hover:-translate-y-1 hover:shadow-xl">
+          <article v-for="game in visibleGames" :key="game.id" class="surface soft-shadow group overflow-hidden rounded-[22px] transition duration-300 hover:-translate-y-1 hover:shadow-xl">
             <button @click="openGame(game)" class="block w-full text-right">
               <div class="cover-art flex h-40 items-center justify-center bg-gradient-to-br text-6xl" :class="game.color"><span class="drop-shadow-lg transition duration-300 group-hover:scale-110">{{ game.icon }}</span><span v-if="game.featured" class="absolute right-3 top-3 rounded-lg border border-white/20 bg-black/25 px-2.5 py-1 text-[10px] font-bold text-white backdrop-blur">منتخب</span><span class="absolute bottom-3 left-3 rounded-lg bg-black/25 px-2 py-1 text-[10px] font-semibold text-white backdrop-blur">{{ game.platform }}</span></div>
               <div class="p-4">
@@ -183,7 +199,7 @@ onMounted(() => {
         <div v-else class="surface rounded-2xl py-16 text-center"><Search class="mx-auto muted" :size="32"/><p class="mt-4 text-sm font-bold">بازی‌ای با این مشخصات پیدا نشد.</p><button @click="search='';activeCategory='همه بازی‌ها'" class="mt-3 text-xs font-bold underline">پاک کردن فیلترها</button></div>
       </section>
 
-      <section id="about" class="border-t px-4 py-14 sm:px-6" :style="{borderColor:'var(--line)',background:dark?'#151619':'#eceef1'}">
+      <section v-if="!selectedGame" id="about" class="border-t px-4 py-14 sm:px-6" :style="{borderColor:'var(--line)',background:dark?'#151619':'#eceef1'}">
         <div class="mx-auto flex max-w-7xl flex-col justify-between gap-8 md:flex-row md:items-center"><div class="max-w-xl"><div class="text-xs font-bold text-zinc-500">درباره IRDownload</div><h2 class="mt-2 text-2xl font-black">بازی خوب، تجربه خوب می‌خواهد.</h2><p class="mt-3 text-sm leading-8 muted">ایران دانلود با هدف ساخت یک مرجع مرتب و کاربردی برای کشف بازی‌های کامپیوتر طراحی شده است. اطلاعات هر عنوان، دسته‌بندی و تجربه کاربران در یک محیط ساده کنار هم قرار می‌گیرند.</p></div><a href="https://github.com/DeathAmir/IRDownload" target="_blank" rel="noreferrer" class="inline-flex w-fit items-center gap-2 rounded-xl border px-5 py-3 text-xs font-bold" :style="{borderColor:'var(--line)'}"><Github :size="17"/> مشاهده پروژه در گیت‌هاب</a></div>
       </section>
     </main>
@@ -191,8 +207,8 @@ onMounted(() => {
     <footer class="px-4 py-7 sm:px-6"><div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 text-[11px] muted sm:flex-row"><div class="font-black tracking-wide">IRDOWNLOAD <span class="font-normal">| ایران دانلود</span></div><div>ساخته‌شده برای عاشقان بازی · © {{ new Date().getFullYear() }} IRDownload</div><div>نسخه 1.0 · نمای آزمایشی</div></div></footer>
 
     <Transition name="fade">
-      <div v-if="selectedGame" class="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-0 backdrop-blur-sm sm:items-center sm:p-5" @click.self="selectedGame=null">
-        <div class="surface max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-t-[28px] sm:rounded-[28px]">
+      <div v-if="selectedGame" class="fixed inset-0 z-50 flex items-start justify-center bg-[var(--page-bg)] p-0" @click.self="selectedGame=null">
+        <div class="surface min-h-screen w-full max-w-none overflow-y-auto rounded-none">
           <div class="cover-art relative flex h-48 items-center justify-center bg-gradient-to-br text-7xl" :class="selectedGame.color"><span>{{ selectedGame.icon }}</span><button @click="selectedGame=null" class="absolute left-4 top-4 flex h-9 w-9 items-center justify-center rounded-xl bg-black/30 text-white backdrop-blur"><X :size="18"/></button></div>
           <div class="p-5 sm:p-7">
             <div class="flex flex-wrap items-start justify-between gap-3"><div><div class="text-[11px] font-bold text-zinc-500">{{ selectedGame.category }}</div><h2 class="mt-1 text-2xl font-black">{{ selectedGame.title }}</h2><p class="mt-1 text-xs muted">{{ selectedGame.subtitle }}</p></div><div class="flex items-center gap-1 rounded-xl bg-amber-50 px-3 py-2 text-sm font-black text-amber-700 dark:bg-amber-400/10 dark:text-amber-300"><Star :size="15" fill="currentColor"/>{{ Number(selectedGame.rating).toFixed(1) }}</div></div>
