@@ -11,10 +11,12 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
   $pdo=new PDO("mysql:host={$host};port={$port};charset=utf8mb4",$dbUser,$dbPass,[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
   $pdo->exec("CREATE DATABASE IF NOT EXISTS \`{$dbName}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");$pdo->exec("USE \`{$dbName}\`");
   $schema=file_get_contents(__DIR__.'/database/schema.sql');foreach(array_filter(array_map('trim',explode(';',$schema))) as $sql)$pdo->exec($sql);
+  $ensure=function(string $table,string $column,string $definition)use($pdo):void{$q=$pdo->prepare('SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=? AND COLUMN_NAME=?');$q->execute([$table,$column]);if((int)$q->fetchColumn()===0)$pdo->exec("ALTER TABLE `{$table}` ADD COLUMN `{$column}` {$definition}");};
+  $ensure('admins','display_name',"VARCHAR(120) NOT NULL DEFAULT ''");$ensure('admins','role',"VARCHAR(30) NOT NULL DEFAULT 'admin'");$ensure('admins','created_at',"DATETIME NULL");
   $hash=password_hash('Ata1391f',PASSWORD_DEFAULT);
   $q=$pdo->prepare('INSERT INTO admins(username,display_name,password_hash,role,created_at) VALUES(?,?,?,?,NOW()) ON DUPLICATE KEY UPDATE password_hash=VALUES(password_hash),role=VALUES(role)');
   $q->execute(['DeathAmir','DeathAmir',$hash,'owner']);
-  $config=['db'=>['host'=>$host,'port'=>$port,'name'=>$dbName,'user'=>$dbUser,'pass'=>$dbPass,'charset'=>'utf8mb4'],'base_path'=>rtrim($base,'/'),'timezone'=>'Asia/Tehran'];
+  $config=['db'=>['host'=>$host,'port'=>$port,'name'=>$dbName,'user'=>$dbUser,'pass'=>$dbPass,'charset'=>'utf8mb4'],'base_path'=>rtrim($base,'/'),'timezone'=>'Asia/Tehran','debug'=>false];
   $php="<?php\nreturn ".var_export($config,true).";\n";
   if(file_put_contents($configPath,$php,LOCK_EX)===false)throw new RuntimeException('امکان ساخت config.local.php وجود ندارد.');
   if(!is_dir(__DIR__.'/storage'))mkdir(__DIR__.'/storage',0755,true);
