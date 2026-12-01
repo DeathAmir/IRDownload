@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue'
-import { Search, Sun, Moon, Menu, X, Gamepad2, Download, Star, MessageCircle, HardDrive, CalendarDays, ChevronLeft, Home, Monitor, ShieldCheck, LayoutDashboard, Plus, Trash2, Check, Eye, Tag, ArrowUp, List, ExternalLink } from 'lucide-vue-next'
+import { Search, Sun, Moon, Menu, X, Gamepad2, Download, Star, MessageCircle, HardDrive, CalendarDays, ChevronLeft, Home, Monitor, ShieldCheck, LayoutDashboard, Plus, Trash2, Check, Eye, Tag, ArrowUp, List, ExternalLink, Bold, Italic, Underline, Link2, Table2, ListOrdered, Save, FileText, BadgeCheck } from 'lucide-vue-next'
 
 const seed = [
   {id:1,slug:'zumbi-blocks',title:'دانلود بازی Zumbi Blocks برای کامپیوتر',name:'Zumbi Blocks',category:'ترسناک و بقا',platform:'Windows',size:'420 مگابایت',version:'1.0.0',rating:4.8,date:'۱۴۰۵/۰۹/۰۱',views:'۱۲٬۴۰۰',downloads:'۸٬۲۰۰',excerpt:'در دنیایی پر از زامبی زنده بمانید، منابع جمع‌آوری کنید و برای بقا پناهگاه بسازید.',description:'Zumbi Blocks یک بازی بقا با محوریت زامبی‌هاست. برای زنده ماندن باید محیط اطراف را جست‌وجو کنید، منابع مورد نیازتان را پیدا کنید و در برابر موج حمله زامبی‌ها دوام بیاورید. این نسخه برای اجرای ویندوز معرفی شده است.',color:'zumbi',initials:'ZB',featured:true,downloadUrl:'#'},
@@ -14,6 +14,13 @@ const seed = [
 ]
 const games=ref(seed.map(x=>({...x})))
 const comments=ref([])
+const pages=ref([])
+const adminTab=ref('editor')
+const editorTitle=ref('')
+const editorSlug=ref('')
+const editorHtml=ref('<h2>عنوان بخش</h2><p>محتوای صفحه را اینجا بنویسید...</p>')
+const adminCommentText=ref('')
+const managers=[{name:'DeathAmir',role:'بنیان‌گذار و مدیر ارشد',description:'مدیریت توسعه، طراحی و انتشار محتوای IRDownload؛ مسئول نگهداری و مسیر فنی وب‌سایت.'},{name:'تیم تحریریه IRDownload',role:'مدیر محتوا',description:'بررسی اطلاعات بازی‌ها، آماده‌سازی راهنماها و رسیدگی به پیشنهادها و دیدگاه‌های کاربران.'}]
 const dark=ref(localStorage.getItem('ird-theme')==='dark')
 const query=ref('')
 const category=ref('همه بازی‌ها')
@@ -45,7 +52,8 @@ const visibleGames=computed(()=>{
 })
 const related=computed(()=>games.value.filter(g=>g.slug!==currentGame.value?.slug && g.category===currentGame.value?.category).slice(0,3))
 const gameComments=computed(()=>comments.value.filter(c=>c.slug===route.value.slug&&!c.hidden))
-const pageTitle=computed(()=>route.value.type==='game'?(currentGame.value?.title||'بازی پیدا نشد'):route.value.type==='tag'?'بازی‌های '+route.value.slug:'دانلود بازی کامپیوتر')
+const currentPageDoc=computed(()=>pages.value.find(p=>p.slug===route.value.slug)||null)
+const pageTitle=computed(()=>route.value.type==='game'?(currentGame.value?.title||'بازی پیدا نشد'):route.value.type==='tag'?'بازی‌های '+route.value.slug:route.value.type==='page'?(currentPageDoc.value?.title||'صفحه پیدا نشد'):route.value.type==='about'?'درباره مدیران':'دانلود بازی کامپیوتر')
 function go(path){history.pushState({},'',path);readRoute();window.scrollTo({top:0,behavior:'instant'});menu.value=false}
 function gameUrl(g){return '#/game/'+g.slug}
 function tagUrl(c){return '#/tag/'+encodeURIComponent(c)}
@@ -53,13 +61,24 @@ function readRoute(){
  const p=decodeURIComponent(location.hash.replace(/^#\/?/,''))
  if(p.startsWith('game/')) route.value={type:'game',slug:p.slice(5)}
  else if(p.startsWith('tag/')) route.value={type:'tag',slug:p.slice(4)}
+ else if(p==='about') route.value={type:'about',slug:''}
+ else if(p.startsWith('page/')) route.value={type:'page',slug:p.slice(5)}
  else route.value={type:'home',slug:''}
 }
-function persist(){localStorage.setItem('ird-games',JSON.stringify(games.value));localStorage.setItem('ird-comments',JSON.stringify(comments.value))}
+function persist(){localStorage.setItem('ird-games',JSON.stringify(games.value));localStorage.setItem('ird-comments',JSON.stringify(comments.value));localStorage.setItem('ird-pages',JSON.stringify(pages.value))}
+function pageUrl(p){return '#/page/'+p.slug}
+function editPage(p){editorTitle.value=p.title;editorSlug.value=p.slug;editorHtml.value=p.html;adminTab.value='editor'}
+function newPage(){editorTitle.value='';editorSlug.value='';editorHtml.value='<h2>عنوان بخش</h2><p>متن صفحه را از اینجا بنویسید...</p>';adminTab.value='editor'}
+function savePage(){const title=editorTitle.value.trim();if(!title)return;const slug=(editorSlug.value.trim()||'page-'+Date.now()).toLowerCase().replace(/[^a-z0-9-]/g,'-');const doc={slug,title,html:editorHtml.value,updated:new Date().toLocaleDateString('fa-IR')};const i=pages.value.findIndex(p=>p.slug===slug);if(i>=0)pages.value[i]=doc;else pages.value.unshift(doc);persist();editorSlug.value=slug;notice.value='صفحه ذخیره شد.';setTimeout(()=>notice.value='',2200)}
+function formatEditor(command,value=null){document.execCommand(command,false,value)}
+function insertEditorTable(){document.execCommand('insertHTML',false,'<table><tbody><tr><th>عنوان ستون</th><th>توضیحات</th></tr><tr><td>ردیف اول</td><td>محتوای جدول</td></tr><tr><td>ردیف دوم</td><td>محتوای جدول</td></tr></tbody></table><p><br></p>')}
+function addEditorLink(){const url=prompt('آدرس لینک را وارد کنید');if(url)document.execCommand('createLink',false,url)}
+function addAdminComment(){if(!adminCommentText.value.trim()||!currentGame.value)return;comments.value.unshift({id:Date.now(),slug:currentGame.value.slug,name:'DeathAmir',text:adminCommentText.value.trim(),rating:5,date:new Date().toLocaleDateString('fa-IR'),hidden:false,admin:true});persist();adminCommentText.value='';notice.value='دیدگاه رسمی مدیر ثبت شد.';setTimeout(()=>notice.value='',2200)}
+function removePage(slug){pages.value=pages.value.filter(p=>p.slug!==slug);persist()}
 function toggleTheme(){dark.value=!dark.value;localStorage.setItem('ird-theme',dark.value?'dark':'light')}
 function addComment(){
  if(!commentText.value.trim()||!currentGame.value)return
- comments.value.unshift({id:Date.now(),slug:currentGame.value.slug,name:commentName.value.trim()||'کاربر مهمان',text:commentText.value.trim(),rating:commentRating.value,date:new Date().toLocaleDateString('fa-IR'),hidden:false})
+ comments.value.unshift({id:Date.now(),slug:currentGame.value.slug,name:commentName.value.trim()||'کاربر مهمان',text:commentText.value.trim(),rating:commentRating.value,date:new Date().toLocaleDateString('fa-IR'),hidden:false,admin:false})
  persist();commentText.value='';notice.value='دیدگاه شما ثبت شد.';setTimeout(()=>notice.value='',2500)
 }
 function adminAdd(){
@@ -71,7 +90,7 @@ function adminAdd(){
 function adminDelete(slug){games.value=games.value.filter(g=>g.slug!==slug);persist()}
 watch(dark,v=>document.documentElement.classList.toggle('dark',v),{immediate:true})
 onMounted(()=>{
- try{const a=JSON.parse(localStorage.getItem('ird-games')||'null');const b=JSON.parse(localStorage.getItem('ird-comments')||'[]');if(Array.isArray(a)&&a.length)games.value=a;if(Array.isArray(b))comments.value=b}catch{}
+ try{const a=JSON.parse(localStorage.getItem('ird-games')||'null');const b=JSON.parse(localStorage.getItem('ird-comments')||'[]');const d=JSON.parse(localStorage.getItem('ird-pages')||'[]');if(Array.isArray(a)&&a.length)games.value=a;if(Array.isArray(b))comments.value=b;if(Array.isArray(d))pages.value=d}catch{}
  window.addEventListener('hashchange',readRoute);window.addEventListener('popstate',readRoute);readRoute()
 })
 </script>
@@ -82,8 +101,8 @@ onMounted(()=>{
  <div class="topline"><div class="wrap topline-inner"><span>مرجع معرفی و دانلود بازی کامپیوتر</span><span>بازی‌های جدید، معرفی و راهنمای نصب</span></div></div>
  <header class="header">
   <div class="wrap header-inner">
-   <a href="#/" class="brand" @click.prevent="go('#/')"><span class="brand-mark"><Gamepad2 :size="25"/></span><span><b>IRDOWNLOAD</b><small>ایران دانلود</small></span></a>
-   <nav class="nav"><a href="#/" @click.prevent="go('#/')">صفحه اصلی</a><a href="#/tag/اکشن و تیراندازی" @click.prevent="go(tagUrl('اکشن و تیراندازی'))">بازی اکشن</a><a href="#/tag/ترسناک و بقا" @click.prevent="go(tagUrl('ترسناک و بقا'))">ترسناک و بقا</a><a href="#/tag/جهان‌باز و اکشن" @click.prevent="go(tagUrl('جهان‌باز و اکشن'))">جهان‌باز</a><a href="#/tag/ماجراجویی و سندباکس" @click.prevent="go(tagUrl('ماجراجویی و سندباکس'))">ماجراجویی</a></nav>
+   <a href="#/" class="brand" @click.prevent="go('#/')"><span class="brand-mark"><img src="./logo.svg" alt="نشان IRDownload"></span><span><b>IRDOWNLOAD</b><small>ایران دانلود</small></span></a>
+   <nav class="nav"><a href="#/" @click.prevent="go('#/')">صفحه اصلی</a><a href="#/tag/اکشن و تیراندازی" @click.prevent="go(tagUrl('اکشن و تیراندازی'))">بازی اکشن</a><a href="#/tag/ترسناک و بقا" @click.prevent="go(tagUrl('ترسناک و بقا'))">ترسناک و بقا</a><a href="#/tag/جهان‌باز و اکشن" @click.prevent="go(tagUrl('جهان‌باز و اکشن'))">جهان‌باز</a><a href="#/tag/ماجراجویی و سندباکس" @click.prevent="go(tagUrl('ماجراجویی و سندباکس'))">ماجراجویی</a><a href="#/about" @click.prevent="go('#/about')">مدیران سایت</a></nav>
    <div class="header-actions"><button class="icon-btn" @click="toggleTheme" :aria-label="dark?'حالت روشن':'حالت تاریک'"><Sun v-if="dark" :size="18"/><Moon v-else :size="18"/></button><button class="icon-btn mobile-toggle" @click="menu=!menu"><Menu v-if="!menu"/><X v-else/></button></div>
   </div>
   <div v-if="menu" class="mobile-nav"><a href="#/" @click.prevent="go('#/')">صفحه اصلی</a><a v-for="c in categories" :key="c" href="#" @click.prevent="go(tagUrl(c))">{{c}}</a></div>
@@ -91,7 +110,7 @@ onMounted(()=>{
  <div class="wrap page-layout">
   <main class="content">
    <template v-if="route.type==='home'">
-    <div class="page-heading"><div><div class="eyebrow">IRDOWNLOAD / HOME</div><h1>دانلود بازی کامپیوتر</h1><p>جدیدترین بازی‌ها، نسخه‌های منتخب و معرفی کامل بازی‌های کامپیوتری</p></div><div class="heading-count">{{games.length}} بازی</div></div>
+    <section class="landing-hero"><div class="landing-copy"><span class="hero-kicker">IRDOWNLOAD · GAME DISCOVERY</span><h1>بازی بعدی‌ات را <em>اینجا پیدا کن.</em></h1><p>معرفی، بررسی و راهنمای دریافت بازی‌های کامپیوتر؛ مرتب، ساده و بی‌دردسر.</p><div class="hero-actions"><a class="hero-primary" href="#/tag/همه بازی‌ها" @click.prevent="go(tagUrl('همه بازی‌ها'))">مشاهده آرشیو بازی‌ها <ChevronLeft :size="17"/></a><a class="hero-secondary" href="#latest">آخرین مطالب</a></div><div class="hero-metrics"><span><b>{{games.length}}+</b> بازی معرفی‌شده</span><span><b>{{categories.length}}</b> دسته‌بندی</span><span><b>IR</b> با هویت ایرانی</span></div></div><div class="hero-art"><div class="hero-art-glow"></div><img src="./logo.svg" alt="نشان ایران دانلود"><span class="hero-art-label">PLAY · DISCOVER · DOWNLOAD</span></div></section><div class="page-heading"><div><div class="eyebrow">IRDOWNLOAD / HOME</div><h2>دانلود بازی کامپیوتر</h2><p>جدیدترین بازی‌ها، نسخه‌های منتخب و معرفی کامل بازی‌های کامپیوتری</p></div><div class="heading-count">{{games.length}} بازی</div></div>
     <div class="section-title" id="latest"><div><span class="eyebrow">LATEST POSTS</span><h2>آخرین مطالب</h2></div><a href="#/tag/همه بازی‌ها" @click.prevent="go(tagUrl('همه بازی‌ها'))">آرشیو بازی‌ها <ChevronLeft :size="15"/></a></div>
     <div class="post-list">
      <article v-for="g in visibleGames.slice(0,6)" :key="g.slug" class="post-card">
@@ -99,7 +118,7 @@ onMounted(()=>{
       <div class="post-body"><div class="post-meta"><span><CalendarDays :size="13"/>{{g.date}}</span><a href="#" @click.prevent="go(tagUrl(g.category))"><Tag :size="13"/>{{g.category}}</a></div><h2><a :href="gameUrl(g)" @click.prevent="go(gameUrl(g))">{{g.title}}</a></h2><p>{{g.excerpt}}</p><div class="post-bottom"><span><Eye :size="13"/> {{g.views}} بازدید</span><a :href="gameUrl(g)" @click.prevent="go(gameUrl(g))">ادامه مطلب و دانلود <ChevronLeft :size="15"/></a></div></div>
      </article>
     </div>
-    <div class="pagination"><span class="active">۱</span><button @click="go(tagUrl('همه بازی‌ها'))">۲</button><button @click="go(tagUrl('همه بازی‌ها'))">۳</button><button @click="go(tagUrl('همه بازی‌ها'))">بعدی <ChevronLeft :size="14"/></button></div>
+    <div class="home-table-wrap"><div class="section-title"><div><span class="eyebrow">QUICK INDEX</span><h2>فهرست سریع بازی‌ها</h2></div></div><table class="home-table"><thead><tr><th>نام بازی</th><th>دسته‌بندی</th><th>حجم</th><th>نسخه</th><th>صفحه بازی</th></tr></thead><tbody><tr v-for="g in games.slice(0,6)" :key="g.slug"><td>{{g.name}}</td><td>{{g.category}}</td><td>{{g.size}}</td><td>{{g.version}}</td><td><a :href="gameUrl(g)" @click.prevent="go(gameUrl(g))">مشاهده <ChevronLeft :size="13"/></a></td></tr></tbody></table></div>
    </template>
    <template v-else-if="route.type==='tag'">
     <div class="breadcrumbs"><a href="#/" @click.prevent="go('#/')">خانه</a><ChevronLeft :size="13"/><span>دسته‌بندی بازی‌ها</span></div>
@@ -131,12 +150,12 @@ onMounted(()=>{
     </article>
     <section class="comments">
      <div class="section-title"><div><span class="eyebrow">COMMENTS</span><h2>دیدگاه کاربران</h2></div><span class="heading-count">{{gameComments.length}} نظر</span></div>
-     <div class="comment-form"><input v-model="commentName" placeholder="نام شما"><div class="rating-select"><span>امتیاز:</span><button v-for="n in 5" :key="n" @click="commentRating=n"><Star :size="17" :fill="n<=commentRating?'currentColor':'none'" :class="n<=commentRating?'star':'muted'"/></button></div><textarea v-model="commentText" rows="4" placeholder="نظر خود را درباره این بازی بنویسید..."></textarea><button @click="addComment" :disabled="!commentText.trim()" class="submit-comment">ثبت دیدگاه</button></div>
-     <div v-for="c in gameComments" :key="c.id" class="comment-item"><div><b>{{c.name}}</b><span>{{c.date}}</span></div><p>{{c.text}}</p><small>امتیاز: {{c.rating}} از ۵</small></div><div v-if="!gameComments.length" class="empty">هنوز دیدگاهی برای این بازی ثبت نشده است.</div>
+     <div v-if="adminLogin" class="admin-comment-compose"><b>ثبت پاسخ رسمی مدیر</b><textarea v-model="adminCommentText" rows="3" placeholder="پیام مدیر سایت..."></textarea><button @click="addAdminComment" :disabled="!adminCommentText.trim()" class="submit-comment">ارسال با نشان رسمی</button></div><div class="comment-form"><input v-model="commentName" placeholder="نام شما"><div class="rating-select"><span>امتیاز:</span><button v-for="n in 5" :key="n" @click="commentRating=n"><Star :size="17" :fill="n<=commentRating?'currentColor':'none'" :class="n<=commentRating?'star':'muted'"/></button></div><textarea v-model="commentText" rows="4" placeholder="نظر خود را درباره این بازی بنویسید..."></textarea><button @click="addComment" :disabled="!commentText.trim()" class="submit-comment">ثبت دیدگاه</button></div>
+     <div v-for="c in gameComments" :key="c.id" class="comment-item" :class="{admin-comment:c.admin}"><div class="comment-author"><div><b>{{c.name}}</b><span v-if="c.admin" class="admin-verification"><BadgeCheck :size="15"/><a href="#/about" @click.prevent="go('#/about')" class="comment-site-mark"><img src="./logo.svg" alt="IRDownload"> IRDownload</a></span></div><span>{{c.date}}</span></div><p>{{c.text}}</p><small v-if="!c.admin">امتیاز: {{c.rating}} از ۵</small><small v-else class="official-note">پیام رسمی مدیریت سایت</small></div><div v-if="!gameComments.length" class="empty">هنوز دیدگاهی برای این بازی ثبت نشده است.</div>
     </section>
     <section v-if="related.length" class="related"><div class="section-title"><div><span class="eyebrow">YOU MAY ALSO LIKE</span><h2>بازی‌های مرتبط</h2></div></div><div class="related-grid"><a v-for="g in related" :key="g.slug" :href="gameUrl(g)" @click.prevent="go(gameUrl(g))" class="related-card"><span class="post-thumb" :class="g.color"><img v-if="g.image" :src="g.image" :alt="g.name" loading="lazy"><span v-else>{{g.initials}}</span></span><b>{{g.name}}</b><small>مشاهده و دانلود</small></a></div></section>
    </template>
-   <div v-else class="empty">این بازی پیدا نشد. <a href="#/" @click.prevent="go('#/')">بازگشت به صفحه اصلی</a></div>
+   <template v-else-if="route.type==='page' && currentPageDoc"><div class="breadcrumbs"><a href="#/" @click.prevent="go('#/')">خانه</a><ChevronLeft :size="13"/><span>{{currentPageDoc.title}}</span></div><article class="article custom-page"><div class="article-head"><div class="eyebrow">IRDOWNLOAD / PAGE</div><h1>{{currentPageDoc.title}}</h1><div class="post-meta">آخرین ویرایش: {{currentPageDoc.updated}}</div></div><div class="article-content editor-output" v-html="currentPageDoc.html"></div></article></template><template v-else-if="route.type==='about'"><div class="breadcrumbs"><a href="#/" @click.prevent="go('#/')">خانه</a><ChevronLeft :size="13"/><span>مدیران سایت</span></div><div class="page-heading"><div><div class="eyebrow">THE PEOPLE BEHIND IRDOWNLOAD</div><h1>درباره مدیران سایت</h1><p>آشنایی با افرادی که پشت ایران دانلود هستند.</p></div><div class="heading-count">تیم رسمی</div></div><section class="manager-grid"><article v-for="m in managers" :key="m.name" class="manager-card"><div class="manager-avatar"><img src="./logo.svg" alt="نشان سایت"></div><div class="manager-identity"><h2>{{m.name}} <BadgeCheck :size="17" class="blue-check"/></h2><div class="manager-badges"><span class="verified-site"><img src="./logo.svg" alt=""> مدیر تأییدشده IRDownload</span></div><b>{{m.role}}</b><p>{{m.description}}</p></div></article></section></template><div v-else class="empty">این صفحه پیدا نشد. <a href="#/" @click.prevent="go('#/')">بازگشت به صفحه اصلی</a></div>
   </main>
   <aside class="sidebar">
    <div class="side-widget search-widget"><h3>جستجو در سایت</h3><div class="searchbox"><Search :size="16"/><input v-model="query" placeholder="نام بازی را وارد کنید..."></div></div>
@@ -146,6 +165,6 @@ onMounted(()=>{
   </aside>
  </div>
  <footer class="footer"><div class="wrap footer-inner"><a href="#/" @click.prevent="go('#/')"><b>IRDOWNLOAD</b><small>ایران دانلود</small></a><span>© {{new Date().getFullYear()}} IRDownload · تمامی حقوق محفوظ است.</span><button @click="adminOpen=true">مدیریت سایت</button><button class="to-top" @click="window.scrollTo({top:0,behavior:'smooth'})"><ArrowUp :size="17"/></button></div></footer>
- <div v-if="adminOpen" class="admin-backdrop" @click.self="adminOpen=false"><section class="admin-box"><div class="admin-head"><b><LayoutDashboard :size="18"/> مدیریت محتوا</b><button @click="adminOpen=false"><X/></button></div><div v-if="!adminLogin" class="admin-login"><p>ورود مدیر (دموی محلی)</p><input v-model="password" type="password" placeholder="رمز عبور"><button @click="adminLogin=password==='irdownload-demo'">ورود</button><small>رمز آزمایشی: irdownload-demo</small></div><div v-else class="admin-content"><h3>افزودن مطلب بازی</h3><input v-model="newTitle" placeholder="نام بازی"><select v-model="newCategory"><option v-for="c in categories" :key="c">{{c}}</option></select><textarea v-model="newDesc" placeholder="خلاصه و توضیحات"></textarea><button @click="adminAdd">افزودن بازی</button><h3>مطالب فعلی</h3><div v-for="g in games" :key="g.slug" class="admin-game"><span>{{g.name}}</span><button @click="adminDelete(g.slug)"><Trash2 :size="15"/></button></div></div></section></div>
+ <div v-if="adminOpen" class="admin-backdrop" @click.self="adminOpen=false"><section class="admin-box admin-workspace"><div class="admin-head"><b><LayoutDashboard :size="19"/> پنل مدیریت IRDownload</b><button @click="adminOpen=false"><X/></button></div><div v-if="!adminLogin" class="admin-login"><p>ورود به میز مدیریت</p><input v-model="password" type="password" placeholder="رمز عبور مدیر"><button @click="adminLogin=password==='irdownload-demo'">ورود</button><small>این نسخه نمایشی و محلی است؛ برای مدیریت چندکاربره باید ورود امن و پایگاه داده متصل شود.</small></div><div v-else class="admin-shell"><nav class="admin-tabs"><button :class="{active:adminTab==='editor'}" @click="adminTab='editor'"><FileText :size="16"/> ویرایشگر صفحات</button><button :class="{active:adminTab==='games'}" @click="adminTab='games'"><Gamepad2 :size="16"/> مدیریت بازی‌ها</button><button :class="{active:adminTab==='pages'}" @click="adminTab='pages'"><List :size="16"/> فهرست صفحات</button><button :class="{active:adminTab==='links'}" @click="adminTab='links'"><Link2 :size="16"/> لینک‌ها</button></nav><div v-if="adminTab==='editor'" class="admin-editor"><div class="editor-heading"><div><h3>ویرایشگر صفحه</h3><p>مثل Word بنویس، جدول بساز، لینک بچین و ذخیره کن.</p></div><button class="admin-save" @click="savePage"><Save :size="16"/> ذخیره صفحه</button></div><div class="editor-fields"><label>عنوان صفحه<input v-model="editorTitle" placeholder="مثلاً درباره ما"></label><label>شناسه URL<input v-model="editorSlug" placeholder="about-us (اختیاری)"></label></div><div class="editor-toolbar"><button title="Bold" @click="formatEditor('bold')"><Bold :size="16"/></button><button title="Italic" @click="formatEditor('italic')"><Italic :size="16"/></button><button title="Underline" @click="formatEditor('underline')"><Underline :size="16"/></button><button title="فهرست" @click="formatEditor('insertUnorderedList')"><List :size="16"/></button><button title="شماره‌گذاری" @click="formatEditor('insertOrderedList')"><ListOrdered :size="16"/></button><button title="افزودن لینک" @click="addEditorLink"><Link2 :size="16"/></button><button title="افزودن جدول" @click="insertEditorTable"><Table2 :size="16"/></button><select @change="formatEditor('formatBlock',$event.target.value);$event.target.value='P'"><option value="P">متن عادی</option><option value="H2">تیتر ۲</option><option value="H3">تیتر ۳</option><option value="BLOCKQUOTE">نقل‌قول</option></select></div><div class="word-editor" contenteditable="true" dir="rtl" spellcheck="true" @input="editorHtml=$event.target.innerHTML" v-html="editorHtml"></div><div class="editor-hint">جدول و لینک را از نوار ابزار اضافه کن و محتوا را مستقیم مثل Word ویرایش کن.</div></div><div v-else-if="adminTab==='games'" class="admin-content"><h3>افزودن بازی</h3><input v-model="newTitle" placeholder="نام بازی"><select v-model="newCategory"><option v-for="c in categories" :key="c">{{c}}</option></select><textarea v-model="newDesc" placeholder="خلاصه و توضیحات"></textarea><button @click="adminAdd">افزودن بازی</button><h3>مطالب فعلی</h3><div v-for="g in games" :key="g.slug" class="admin-game"><span>{{g.name}}</span><button @click="adminDelete(g.slug)"><Trash2 :size="15"/></button></div></div><div v-else-if="adminTab==='pages'" class="admin-content"><div class="editor-heading"><h3>صفحات ساخته‌شده</h3><button class="admin-save" @click="newPage"><Plus :size="15"/> صفحه جدید</button></div><div v-for="p in pages" :key="p.slug" class="admin-game"><span><b>{{p.title}}</b><small> · /#/page/{{p.slug}}</small></span><div><button @click="editPage(p)">ویرایش</button><button @click="removePage(p.slug)"><Trash2 :size="15"/></button><button @click="go(pageUrl(p));adminOpen=false">نمایش</button></div></div></div><div v-else class="admin-content"><h3>مدیریت لینک‌های سایت</h3><p class="editor-hint">صفحات ساخته‌شده خودکار اینجا فهرست می‌شوند. لینک‌های خارجی را از ابزار افزودن لینک در ویرایشگر درج کن.</p><div class="admin-game"><span>صفحه اصلی</span><a href="#/" @click.prevent="go('#/');adminOpen=false">بازکردن</a></div><div class="admin-game"><span>درباره مدیران</span><a href="#/about" @click.prevent="go('#/about');adminOpen=false">بازکردن</a></div><div v-for="p in pages" :key="p.slug" class="admin-game"><span>{{p.title}}</span><a :href="pageUrl(p)" @click.prevent="go(pageUrl(p));adminOpen=false">بازکردن</a></div></div></div></section></div>
 </div>
 </template>
