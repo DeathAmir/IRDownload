@@ -32,6 +32,7 @@ const commentRating=ref(5)
 const notice=ref('')
 const categories=['اکشن و تیراندازی','ترسناک و بقا','جهان‌باز و اکشن','ماجراجویی و سندباکس','شبیه‌سازی']
 const currentGame=computed(()=>games.value.find(g=>g.slug===route.value.slug)||null)
+const archiveGames=computed(()=>{ let list=games.value.filter(g=>(route.value.slug==='همه بازی‌ها'||g.category===route.value.slug)&&[g.title,g.excerpt].join(' ').toLowerCase().includes(query.value.toLowerCase())); if(sort.value==='popular')list=[...list].sort((x,y)=>Number(y.views.replace(/[^0-9]/g,''))-Number(x.views.replace(/[^0-9]/g,''))); if(sort.value==='name')list=[...list].sort((x,y)=>x.name.localeCompare(y.name)); return list })
 const visibleGames=computed(()=>{
  let list=games.value.filter(g=>(category.value==='همه بازی‌ها'||g.category===category.value)&&[g.title,g.name,g.category,g.excerpt].join(' ').toLowerCase().includes(query.value.toLowerCase()))
  if(sort.value==='popular') list=[...list].sort((a,b)=>Number(b.views.replace(/[^0-9]/g,''))-Number(a.views.replace(/[^0-9]/g,'')))
@@ -87,7 +88,6 @@ onMounted(()=>{
   <main class="content">
    <template v-if="route.type==='home'">
     <div class="page-heading"><div><div class="eyebrow">IRDOWNLOAD / HOME</div><h1>دانلود بازی کامپیوتر</h1><p>جدیدترین بازی‌ها، نسخه‌های منتخب و معرفی کامل بازی‌های کامپیوتری</p></div><div class="heading-count">{{games.length}} بازی</div></div>
-    <div class="featured-strip"><div class="featured-copy"><span class="eyebrow light">پیشنهاد این هفته</span><h2>بازی مورد علاقه‌ات<br>رو پیدا کن!</h2><p>از میان بازی‌های اکشن، ماجراجویی، بقا و جهان‌باز انتخاب کن.</p><a href="#latest" class="solid-link">مشاهده آخرین بازی‌ها <ChevronLeft :size="16"/></a></div><div class="featured-poster"><div class="poster-orbit"></div><strong>GAME<br>ZONE</strong><span>IR DOWNLOAD</span></div></div>
     <div class="section-title" id="latest"><div><span class="eyebrow">LATEST POSTS</span><h2>آخرین مطالب</h2></div><a href="#/tag/همه بازی‌ها" @click.prevent="go(tagUrl('همه بازی‌ها'))">آرشیو بازی‌ها <ChevronLeft :size="15"/></a></div>
     <div class="post-list">
      <article v-for="g in games.slice(0,6)" :key="g.slug" class="post-card">
@@ -99,14 +99,14 @@ onMounted(()=>{
    </template>
    <template v-else-if="route.type==='tag'">
     <div class="breadcrumbs"><a href="#/" @click.prevent="go('#/')">خانه</a><ChevronLeft :size="13"/><span>دسته‌بندی بازی‌ها</span></div>
-    <div class="page-heading archive-heading"><div><div class="eyebrow">GAME ARCHIVE / CATEGORY</div><h1>{{route.slug==='همه بازی‌ها'?'آرشیو همه بازی‌ها':'دانلود بازی '+route.slug}}</h1><p>فهرست بازی‌های این دسته‌بندی به همراه توضیحات و لینک صفحه اختصاصی هر بازی</p></div><div class="heading-count">{{visibleGames.length}} مطلب</div></div>
+    <div class="page-heading archive-heading"><div><div class="eyebrow">GAME ARCHIVE / CATEGORY</div><h1>{{route.slug==='همه بازی‌ها'?'آرشیو همه بازی‌ها':'دانلود بازی '+route.slug}}</h1><p>فهرست بازی‌های این دسته‌بندی به همراه توضیحات و لینک صفحه اختصاصی هر بازی</p></div><div class="heading-count">{{archiveGames.length}} مطلب</div></div>
     <div class="archive-tools"><div class="searchbox"><Search :size="17"/><input v-model="query" placeholder="جستجو در این دسته..."></div><select v-model="sort"><option value="newest">جدیدترین</option><option value="popular">پربازدیدترین</option><option value="name">نام بازی</option></select></div>
     <div class="post-list">
-     <article v-for="g in (route.slug==='همه بازی‌ها'?games:games.filter(x=>x.category===route.slug)) .filter(x=>[x.title,x.excerpt].join(' ').toLowerCase().includes(query.toLowerCase()))" :key="g.slug" class="post-card">
+     <article v-for="g in archiveGames" :key="g.slug" class="post-card">
       <a class="post-thumb" :class="g.color" :href="gameUrl(g)" @click.prevent="go(gameUrl(g))"><span>{{g.initials}}</span><small>PC GAME</small></a>
       <div class="post-body"><div class="post-meta"><span><CalendarDays :size="13"/>{{g.date}}</span><span><HardDrive :size="13"/>{{g.size}}</span></div><h2><a :href="gameUrl(g)" @click.prevent="go(gameUrl(g))">{{g.title}}</a></h2><p>{{g.excerpt}}</p><div class="post-bottom"><span><Eye :size="13"/> {{g.views}} بازدید</span><a :href="gameUrl(g)" @click.prevent="go(gameUrl(g))">ادامه مطلب / دانلود <ChevronLeft :size="15"/></a></div></div>
      </article>
-     <div v-if="!games.some(g=>route.slug==='همه بازی‌ها'||g.category===route.slug)" class="empty">هنوز مطلبی در این دسته ثبت نشده است.</div>
+     <div v-if="!archiveGames.length" class="empty">هنوز مطلبی در این دسته ثبت نشده است.</div>
     </div>
    </template>
    <template v-else-if="route.type==='game' && currentGame">
