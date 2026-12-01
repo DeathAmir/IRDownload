@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - feature/irdownload-vue-site
+      - redesign/ios17-game-pages
   workflow_dispatch:
 
 permissions:
