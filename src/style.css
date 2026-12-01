@@ -158,3 +158,5 @@
 .comment-author>div>b .admin-comment-logo{width:25px;height:25px;object-fit:contain;display:inline-block;background:#fff;border-radius:4px;padding:1px;flex:none}
 .comment-author>div>b .comment-blue-check{color:#1877f2!important;fill:#1877f2!important;stroke:#fff!important;flex:none}
 .admin-site-link{display:inline-flex;align-items:center;font-size:10px;font-weight:800;color:var(--accent)}
+
+.manager-name-logo{width:26px;height:26px;object-fit:contain;display:inline-block;flex:none}
