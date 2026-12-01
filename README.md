@@ -13,7 +13,7 @@ IRDownload keeps its original Vue 3 + Vite frontend. The public website is built
    - Username: `DeathAmir`
    - Password: `Ata1391f`
 
-The initial database is empty: no demo games, pages, categories, announcements, or forum topics are inserted. Categories are created as games are added. The initial password is stored as a secure password hash; keep the installation private until the default credentials have been changed.
+The initial database is empty: no demo games, pages, categories, announcements, or forum topics are inserted. Categories are created as games are added. The initial password is stored as a secure password hash. Change it after installation and keep the site private until you do so.\n\nVisitors can create ordinary accounts from the **ورود / ثبت‌نام** button. Public registration creates rows only in the `users` table and never grants admin permissions. The separate **پنل مدیریت** button accepts only accounts in the `admins` table.\n\nThe Persian UI font is the locally bundled Vazirmatn variable WOFF2 font under `fonts/`; no Google Fonts request is needed. API exceptions are logged to `storage/api-errors.log` with a tracking ID returned to the browser.
 
 ## Architecture
 
