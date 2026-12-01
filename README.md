@@ -13,7 +13,7 @@ IRDownload keeps its original Vue 3 + Vite frontend. The public website is built
    - Username: `DeathAmir`
    - Password: `Ata1391f`
 
-The initial database is empty: no demo games, pages, categories, announcements, or forum topics are inserted. Categories are created as games are added. Change the initial administrator password after the first login when password-management is enabled on the hosting environment.
+The initial database is empty: no demo games, pages, categories, announcements, or forum topics are inserted. Categories are created as games are added. The initial password is stored as a secure password hash; keep the installation private until the default credentials have been changed.
 
 ## Architecture
 

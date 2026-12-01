@@ -1,0 +1,10 @@
+node_modules/
+dist/
+config.local.php
+storage/installed.lock
+uploads/*
+!uploads/.htaccess
+!uploads/index.php
+storage/*
+!storage/.htaccess
+!storage/index.php
