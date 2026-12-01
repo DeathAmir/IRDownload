@@ -162,3 +162,5 @@
 .manager-name-logo{width:26px;height:26px;object-fit:contain;display:inline-block;flex:none}
 
 .site-announcement{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:9px 16px;background:#20252b;color:#fff;border-bottom:3px solid transparent;border-image:linear-gradient(90deg,#239b56 0 33.333%,#fff 33.333% 66.666%,#d9363e 66.666% 100%) 1;font-size:11px}.site-announcement span:first-child{font-weight:900;color:#6ed69a}.site-announcement a{display:inline-flex;align-items:center;color:#fff;font-weight:800}
+
+.requirements-text{white-space:pre-wrap;line-height:2.1;padding:14px;background:var(--bg);border:1px solid var(--line);border-radius:7px;margin:12px 0}
