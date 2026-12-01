@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue'
-import { Search, Sun, Moon, Menu, X, Gamepad2, Download, Star, MessageCircle, HardDrive, CalendarDays, ChevronLeft, Home, Monitor, ShieldCheck, LayoutDashboard, Plus, Trash2, Check, Eye, Tag, ArrowUp, List, ExternalLink } from 'lucide-vue-next'
+import { Search, Sun, Moon, Menu, X, Gamepad2, Download, Star, MessageCircle, HardDrive, CalendarDays, ChevronLeft, Home, Monitor, ShieldCheck, LayoutDashboard, Plus, Trash2, Check, Eye, Tag, ArrowUp, List, ExternalLink, Bold, Italic, Underline, Link2, Table2, ListOrdered, Save, FileText, BadgeCheck } from 'lucide-vue-next'
 
 const seed = [
   {id:1,slug:'zumbi-blocks',title:'دانلود بازی Zumbi Blocks برای کامپیوتر',name:'Zumbi Blocks',category:'ترسناک و بقا',platform:'Windows',size:'420 مگابایت',version:'1.0.0',rating:4.8,date:'۱۴۰۵/۰۹/۰۱',views:'۱۲٬۴۰۰',downloads:'۸٬۲۰۰',excerpt:'در دنیایی پر از زامبی زنده بمانید، منابع جمع‌آوری کنید و برای بقا پناهگاه بسازید.',description:'Zumbi Blocks یک بازی بقا با محوریت زامبی‌هاست. برای زنده ماندن باید محیط اطراف را جست‌وجو کنید، منابع مورد نیازتان را پیدا کنید و در برابر موج حمله زامبی‌ها دوام بیاورید. این نسخه برای اجرای ویندوز معرفی شده است.',color:'zumbi',initials:'ZB',featured:true,downloadUrl:'#'},
@@ -14,6 +14,13 @@ const seed = [
 ]
 const games=ref(seed.map(x=>({...x})))
 const comments=ref([])
+const pages=ref([])
+const adminTab=ref('editor')
+const editorTitle=ref('')
+const editorSlug=ref('')
+const editorHtml=ref('<h2>عنوان بخش</h2><p>محتوای صفحه را اینجا بنویسید...</p>')
+const adminCommentText=ref('')
+const managers=[{name:'DeathAmir',role:'بنیان‌گذار و مدیر ارشد',description:'مدیریت توسعه، طراحی و انتشار محتوای IRDownload؛ مسئول نگهداری و مسیر فنی وب‌سایت.'},{name:'تیم تحریریه IRDownload',role:'مدیر محتوا',description:'بررسی اطلاعات بازی‌ها، آماده‌سازی راهنماها و رسیدگی به پیشنهادها و دیدگاه‌های کاربران.'}]
 const dark=ref(localStorage.getItem('ird-theme')==='dark')
 const query=ref('')
 const category=ref('همه بازی‌ها')
@@ -45,7 +52,8 @@ const visibleGames=computed(()=>{
 })
 const related=computed(()=>games.value.filter(g=>g.slug!==currentGame.value?.slug && g.category===currentGame.value?.category).slice(0,3))
 const gameComments=computed(()=>comments.value.filter(c=>c.slug===route.value.slug&&!c.hidden))
-const pageTitle=computed(()=>route.value.type==='game'?(currentGame.value?.title||'بازی پیدا نشد'):route.value.type==='tag'?'بازی‌های '+route.value.slug:'دانلود بازی کامپیوتر')
+const currentPageDoc=computed(()=>pages.value.find(p=>p.slug===route.value.slug)||null)
+const pageTitle=computed(()=>route.value.type==='game'?(currentGame.value?.title||'بازی پیدا نشد'):route.value.type==='tag'?'بازی‌های '+route.value.slug:route.value.type==='page'?(currentPageDoc.value?.title||'صفحه پیدا نشد'):route.value.type==='about'?'درباره مدیران':'دانلود بازی کامپیوتر')
 function go(path){history.pushState({},'',path);readRoute();window.scrollTo({top:0,behavior:'instant'});menu.value=false}
 function gameUrl(g){return '#/game/'+g.slug}
 function tagUrl(c){return '#/tag/'+encodeURIComponent(c)}
@@ -53,13 +61,24 @@ function readRoute(){
  const p=decodeURIComponent(location.hash.replace(/^#\/?/,''))
  if(p.startsWith('game/')) route.value={type:'game',slug:p.slice(5)}
  else if(p.startsWith('tag/')) route.value={type:'tag',slug:p.slice(4)}
+ else if(p==='about') route.value={type:'about',slug:''}
+ else if(p.startsWith('page/')) route.value={type:'page',slug:p.slice(5)}
  else route.value={type:'home',slug:''}
 }
-function persist(){localStorage.setItem('ird-games',JSON.stringify(games.value));localStorage.setItem('ird-comments',JSON.stringify(comments.value))}
+function persist(){localStorage.setItem('ird-games',JSON.stringify(games.value));localStorage.setItem('ird-comments',JSON.stringify(comments.value));localStorage.setItem('ird-pages',JSON.stringify(pages.value))}
+function pageUrl(p){return '#/page/'+p.slug}
+function editPage(p){editorTitle.value=p.title;editorSlug.value=p.slug;editorHtml.value=p.html;adminTab.value='editor'}
+function newPage(){editorTitle.value='';editorSlug.value='';editorHtml.value='<h2>عنوان بخش</h2><p>متن صفحه را از اینجا بنویسید...</p>';adminTab.value='editor'}
+function savePage(){const title=editorTitle.value.trim();if(!title)return;const slug=(editorSlug.value.trim()||'page-'+Date.now()).toLowerCase().replace(/[^a-z0-9-]/g,'-');const doc={slug,title,html:editorHtml.value,updated:new Date().toLocaleDateString('fa-IR')};const i=pages.value.findIndex(p=>p.slug===slug);if(i>=0)pages.value[i]=doc;else pages.value.unshift(doc);persist();editorSlug.value=slug;notice.value='صفحه ذخیره شد.';setTimeout(()=>notice.value='',2200)}
+function formatEditor(command,value=null){document.execCommand(command,false,value)}
+function insertEditorTable(){document.execCommand('insertHTML',false,'<table><tbody><tr><th>عنوان ستون</th><th>توضیحات</th></tr><tr><td>ردیف اول</td><td>محتوای جدول</td></tr><tr><td>ردیف دوم</td><td>محتوای جدول</td></tr></tbody></table><p><br></p>')}
+function addEditorLink(){const url=prompt('آدرس لینک را وارد کنید');if(url)document.execCommand('createLink',false,url)}
+function addAdminComment(){if(!adminCommentText.value.trim()||!currentGame.value)return;comments.value.unshift({id:Date.now(),slug:currentGame.value.slug,name:'DeathAmir',text:adminCommentText.value.trim(),rating:5,date:new Date().toLocaleDateString('fa-IR'),hidden:false,admin:true});persist();adminCommentText.value='';notice.value='دیدگاه رسمی مدیر ثبت شد.';setTimeout(()=>notice.value='',2200)}
+function removePage(slug){pages.value=pages.value.filter(p=>p.slug!==slug);persist()}
 function toggleTheme(){dark.value=!dark.value;localStorage.setItem('ird-theme',dark.value?'dark':'light')}
 function addComment(){
  if(!commentText.value.trim()||!currentGame.value)return
- comments.value.unshift({id:Date.now(),slug:currentGame.value.slug,name:commentName.value.trim()||'کاربر مهمان',text:commentText.value.trim(),rating:commentRating.value,date:new Date().toLocaleDateString('fa-IR'),hidden:false})
+ comments.value.unshift({id:Date.now(),slug:currentGame.value.slug,name:commentName.value.trim()||'کاربر مهمان',text:commentText.value.trim(),rating:commentRating.value,date:new Date().toLocaleDateString('fa-IR'),hidden:false,admin:false})
  persist();commentText.value='';notice.value='دیدگاه شما ثبت شد.';setTimeout(()=>notice.value='',2500)
 }
 function adminAdd(){
@@ -71,7 +90,7 @@ function adminAdd(){
 function adminDelete(slug){games.value=games.value.filter(g=>g.slug!==slug);persist()}
 watch(dark,v=>document.documentElement.classList.toggle('dark',v),{immediate:true})
 onMounted(()=>{
- try{const a=JSON.parse(localStorage.getItem('ird-games')||'null');const b=JSON.parse(localStorage.getItem('ird-comments')||'[]');if(Array.isArray(a)&&a.length)games.value=a;if(Array.isArray(b))comments.value=b}catch{}
+ try{const a=JSON.parse(localStorage.getItem('ird-games')||'null');const b=JSON.parse(localStorage.getItem('ird-comments')||'[]');const d=JSON.parse(localStorage.getItem('ird-pages')||'[]');if(Array.isArray(a)&&a.length)games.value=a;if(Array.isArray(b))comments.value=b;if(Array.isArray(d))pages.value=d}catch{}
  window.addEventListener('hashchange',readRoute);window.addEventListener('popstate',readRoute);readRoute()
 })
 </script>
