@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - feature/irdownload-vue-site
+      - feature/editorial-builder-brand
       - redesign/ios17-game-pages
       - redesign/editorial-download-pages
   workflow_dispatch:
