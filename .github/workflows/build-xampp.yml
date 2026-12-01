@@ -1,0 +1,47 @@
+name: Build IRDownload XAMPP Package
+on:
+  push:
+    branches:
+      - fix/restore-vue-php-ajax-admin
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pdo_mysql, mbstring
+      - name: Check PHP syntax
+        run: php -l api.php && php -l install.php
+      - name: Install frontend dependencies
+        run: npm install
+      - name: Build Vue and obfuscate JavaScript
+        run: npm run build
+      - name: Assemble XAMPP package
+        run: |
+          mkdir -p package/database package/storage package/uploads
+          cp -r dist/. package/
+          cp api.php install.php config.local.example.php package/
+          cp database/schema.sql package/database/
+          cp .htaccess package/
+          cp storage/.htaccess package/storage/
+          cp uploads/.htaccess package/uploads/
+          printf '<?php http_response_code(404); exit; ?>' > package/storage/index.php
+          printf '<?php http_response_code(404); exit; ?>' > package/uploads/index.php
+          cd package && zip -qr ../IRDownload-XAMPP.zip .
+      - name: Upload XAMPP package
+        uses: actions/upload-artifact@v4
+        with:
+          name: IRDownload-XAMPP
+          path: IRDownload-XAMPP.zip
+          if-no-files-found: error
