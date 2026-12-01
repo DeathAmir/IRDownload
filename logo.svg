@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+<title id="title">IRDownload Iranian Hand Gamepad</title>
+<desc id="desc">A stylized hand holding a game controller with the colors of the Iranian flag.</desc>
+<defs>
+ <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#cfd5dc"/></linearGradient>
+ <linearGradient id="dark" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#252c35"/><stop offset="1" stop-color="#080c12"/></linearGradient>
+ <clipPath id="pad"><path d="M142 214Q150 185 183 180L330 180Q361 184 370 214L397 307Q405 342 377 357Q352 369 332 344L301 309H211L180 344Q159 369 133 357Q105 343 115 308Z"/></clipPath>
+</defs>
+<path d="M256 18 482 146 482 366 256 494 30 366 30 146Z" fill="#10151c"/>
+<path d="M256 35 466 154 466 358 256 477 46 358 46 154Z" fill="none" stroke="#d7dde4" stroke-opacity=".22" stroke-width="4"/>
+<path d="M96 287c-8-30-5-61 8-83l46-79c8-14 28-17 39-5 8 9 8 22 2 32l-21 39 48-69c9-13 28-15 39-4 9 9 9 23 1 34l-31 45 45-54c10-12 29-12 39-1 8 9 8 22 0 32l-29 37 29-28c12-11 30-8 38 5 6 10 4 22-4 31l-34 38c-9 10-12 23-8 36l8 24-169 22Z" fill="url(#metal)" stroke="#fff" stroke-width="8" stroke-linejoin="round"/>
+<path d="M112 285c17 23 42 38 71 42l42 6 84-10c27-3 47-20 62-42" fill="none" stroke="#9ba5b1" stroke-width="12" stroke-linecap="round"/>
+<path d="M142 214Q150 185 183 180L330 180Q361 184 370 214L397 307Q405 342 377 357Q352 369 332 344L301 309H211L180 344Q159 369 133 357Q105 343 115 308Z" fill="url(#dark)" stroke="#fff" stroke-width="10"/>
+<g clip-path="url(#pad)">
+ <path d="M95 185H417V244H95Z" fill="#239b56"/>
+ <path d="M95 244H417V303H95Z" fill="#fff"/>
+ <path d="M95 303H417V380H95Z" fill="#d9363e"/>
+ <path d="M95 244H417M95 303H417" stroke="#d9dee5" stroke-opacity=".35" stroke-width="2"/>
+</g>
+<path d="M178 253v44m-22-22h44" stroke="#1b2631" stroke-width="13" stroke-linecap="round"/>
+<circle cx="331" cy="254" r="10" fill="#d9363e"/><circle cx="355" cy="278" r="10" fill="#1b2631"/>
+<path d="M242 270h28" stroke="#1b2631" stroke-width="8" stroke-linecap="round"/>
+<path d="M211 386h90" stroke="#fff" stroke-opacity=".7" stroke-width="6" stroke-linecap="round"/>
+<text x="256" y="432" fill="#fff" font-family="Arial,sans-serif" font-size="29" font-weight="900" text-anchor="middle" letter-spacing="3">IRDOWNLOAD</text>
+</svg>
